@@ -15,6 +15,11 @@ towerFireRate = 1 ; How fast the tower fires, can be changed
 towerDamage = 1 ; How much damage the tower does, can be changed
 
 towerVisual = ((magenta SHL 4) OR white) OR ('/' SHL 8) OR ('\' SHL 16)
+sniperVisual = ((lightCyan SHL 4) OR black) OR ('-' SHL 8) OR ('+' SHL 16)
+
+normalShot = 0 ;Normal tower
+Sniper = 1 ; Sniper Tower
+CamoShot = 2
 
 .data
 
@@ -22,6 +27,14 @@ towerX BYTE maxTowers DUP(0)
 towerY BYTE maxTowers DUP(0)
 towerTicksPerFrame BYTE maxTowers DUP(0)
 towerCount DWORD 0
+
+towerCosts DWORD towerCost, 150
+towerRefund DWORD towerCost * 7/10, 150 * 7/10
+towerCustomRange BYTE towerRange, 60
+towerTicks BYTE towerFireRate, 40
+towerDamageRange BYTE towerDamage, 3
+balloonSight BYTE 0, CamoShot
+towerLooks DWORD towerVisual, sniperVisual
 
 .code
 
@@ -31,6 +44,7 @@ placeTower PROC
 
 	push eax
 	push ebx
+	push ecx
 	push edx
 
 	mov eax, towerCount
@@ -66,6 +80,7 @@ placeTower PROC
 placeDone:
 
 	pop edx
+	pop ecx
 	pop ebx
 	pop eax
 	ret
