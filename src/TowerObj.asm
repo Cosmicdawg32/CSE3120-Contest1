@@ -26,6 +26,8 @@ CamoShot = 2
 towerX BYTE maxTowers DUP(0)
 towerY BYTE maxTowers DUP(0)
 towerTicksPerFrame BYTE maxTowers DUP(0)
+towerType BYTE maxTowers DUP(0)
+currTower BYTE normalShot
 towerCount DWORD 0
 
 towerCosts DWORD towerCost, 150
@@ -52,8 +54,9 @@ placeTower PROC
 
 	jae placeDone
 
+	movzx edx, currTower
 	mov eax, tempMoney
-	cmp eax, towerCost
+	cmp eax, towerCosts[edx*4]
 
 	jb placeDone
 
@@ -65,16 +68,20 @@ placeTower PROC
 	jne placeDone
 
 	mov mapGrid[ebx], T_TOWER
-	mov baseLook[ebx*4], towerVisual
-	sub tempMoney, towerCost
+
+	mov eax, towerLooks[edx*4]
+	mov baseLook[ebx*4], eax
+	mov eax, towerCosts[edx*4]
+	sub tempMoney, eax
 	mov hudTemp, 1
 
-	mov edx, towerCount
+	mov ecx, towerCount
 	mov eax, cursorX
-	mov towerX[edx], al
+	mov towerX[ecx], al
 	mov eax, cursorY
-	mov towerY[edx], al
-	mov towerTicksPerFrame[edx], 0
+	mov towerY[ecx], al
+	mov towerTicksPerFrame[ecx], 0
+	mov towerType[ecx], dl
 	inc towerCount
 
 placeDone:
