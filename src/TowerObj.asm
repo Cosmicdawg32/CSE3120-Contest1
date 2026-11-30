@@ -101,6 +101,7 @@ towerTick PROC
 	push ecx
 	push edx
 	push esi
+	push edi
 
 	mov ecx, towerCount
 	cmp ecx, 0
@@ -120,17 +121,20 @@ towerReadyShoot:
 
 	mov dl, towerX[esi]
 	mov dh, towerY[esi]
-	mov bl, towerRange
-	mov bh, 0 ;temp until cannon is created
+	
+	movzx edi, towerType[esi]
+	mov bl, towerCustomRange[edi]
+	mov bh, balloonSight[edi]
 
 	call findTarget
 	cmp eax, -1
 
 	je towerNext
 
-	mov bl, towerDamage
+	mov bl, towerDamageRange[edi]
 	call damageBalloon
-	mov towerTicksPerFrame[esi], towerFireRate
+	mov al, towerTicks[edi]
+	mov towerTicksPerFrame[esi], al
 
 towerNext:
 
@@ -139,6 +143,7 @@ towerNext:
 
 towerTickDone:
 
+	pop edi
 	pop esi
 	pop edx
 	pop ecx
@@ -165,6 +170,11 @@ sellNext:
 	inc edx
 	jmp sellFind
 sellFound:
+
+	movzx eax, towerType[edx]
+	mov eax, towerRefund[eax*4]
+	add tempMoney, eax
+
 	dec ecx						; ecx = index of last tower
 	mov towerCount, ecx
 	mov al, towerX[ecx]			; moves the last tower into this slot
@@ -174,6 +184,9 @@ sellFound:
 	mov al, towerTicksPerFrame[ecx]
 	mov towerTicksPerFrame[edx], al
 
+	mov al, towerType[ecx]
+	mov towerType[edx], al
+
 	; tuens the tile back to grass
 	mov ebx, cursorY
 	imul ebx, MAP_W
@@ -181,8 +194,8 @@ sellFound:
 	mov mapGrid[ebx], T_GRASS
 	mov baseLook[ebx*4], LOOK_GRASS
 
-	add tempMoney, towerCost * 7/10
 	mov hudTemp, 1
+
 sellDone:
 	ret
 sellTower ENDP
