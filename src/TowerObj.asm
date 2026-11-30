@@ -16,10 +16,13 @@ towerDamage = 1 ; How much damage the tower does, can be changed
 
 towerVisual = ((magenta SHL 4) OR white) OR ('/' SHL 8) OR ('\' SHL 16)
 sniperVisual = ((lightCyan SHL 4) OR black) OR ('-' SHL 8) OR ('+' SHL 16)
+cannonVisual = ((brown SHL 4) OR white) OR ('=' SHL 8) OR ('O' SHL 16)
 
 normalShot = 0 ;Normal tower
 Sniper = 1 ; Sniper Tower
 CamoShot = 2
+Cannon = 2
+LeadShot = 1
 
 .data
 
@@ -30,13 +33,13 @@ towerType BYTE maxTowers DUP(0)
 currTower BYTE normalShot
 towerCount DWORD 0
 
-towerCosts DWORD towerCost, 150
-towerRefund DWORD towerCost * 7/10, 150 * 7/10
-towerCustomRange BYTE towerRange, 60
-towerTicks BYTE towerFireRate, 40
-towerDamageRange BYTE towerDamage, 3
-balloonSight BYTE 0, CamoShot
-towerLooks DWORD towerVisual, sniperVisual
+towerCosts DWORD towerCost, 150, 100
+towerRefund DWORD towerCost * 7/10, 150 * 7/10, 100 * 7/10
+towerCustomRange BYTE towerRange, 60, 3
+towerTicks BYTE towerFireRate, 40, 25
+towerDamageRange BYTE towerDamage, 3, 2
+balloonSight BYTE 0, CamoShot, LeadShot
+towerLooks DWORD towerVisual, sniperVisual, cannonVisual
 
 .code
 
