@@ -19,6 +19,9 @@ balloonRed = 1
 balloonYellow = 2
 balloonBlue = 3
 balloonGreen = 4
+typeLead = 1
+typeCamo = 2
+leadSpeed = 8
 
 Balloon STRUCT
 
@@ -35,6 +38,7 @@ Balloon ENDS
 targetX BYTE 0
 targetY BYTE 0
 targetRange BYTE 0
+targetSpecific BYTE 0 ;Check if the tower can hit a specified balloon, such as lead or camo
 
 balloonSpeed BYTE 0, 6, 5, 4, 3 ;Tickspeed setup, subject to change through testing goes in the order red yellow blue green
 balloonHealth BYTE 1, 2, 3, 4 ; Health setup, subject to change through testing follows the order of red yellow blue greeen
@@ -46,14 +50,20 @@ tempMoney DWORD 200; Temporary until maps and towers are closer to completion
 
 balloonLooks DWORD 0
 
-	DWORD ((red SHL 4) OR white) OR  ('(' SHL 8) OR ( ')' SHL 16)
-	DWORD ((yellow SHL 4) OR black) OR  ('(' SHL 8) OR ( ')' SHL 16)
-	DWORD ((blue SHL 4) OR white) OR  ('(' SHL 8) OR ( ')' SHL 16) 
-	DWORD ((green SHL 4) OR white) OR  ('(' SHL 8) OR ( ')' SHL 16)
+	DWORD ((red SHL 4) OR white) OR  ('(' SHL 8) OR ( ')' SHL 16) ;red
+	DWORD ((yellow SHL 4) OR black) OR  ('(' SHL 8) OR ( ')' SHL 16) ;yellow
+	DWORD ((blue SHL 4) OR white) OR  ('(' SHL 8) OR ( ')' SHL 16) ;blue
+	DWORD ((green SHL 4) OR white) OR  ('(' SHL 8) OR ( ')' SHL 16) ;green
+
+leadLook DWORD ((black SHL 4) OR white) OR ('(' SHL 8) OR (')' SHL 16) ;black
+camoLook DWORD ((gray SHL 4) OR white) OR ('(' SHL 8) OR (')' SHL 16) ;gray 
 
 spawnTicks = 25
 spawnTimer DWORD 0
 spawnHP BYTE 1
+spawnTypes BYTE 0, 0, typeCamo, 0, typeLead ; 0 is for normal balloons
+spawnTypeIndex DWORD 0
+
 .code
 
 ;Retrieve the index of the balloon and turn it into an address for the struct
@@ -119,6 +129,7 @@ spawnLoopFound:
 
 	mov (Balloon PTR [esi]).active,1
 	mov (Balloon PTR [esi]).hp,dl
+	mov (Balloon PTR [esi]).balloonType,ah
 	mov (Balloon PTR [esi]).moveTick,0
 	mov (Balloon PTR [esi]).balloonPathing,0
 	mov eax, ebx
@@ -185,6 +196,13 @@ moveBalloon PROC
 
 	movzx eax,(Balloon PTR [esi]).hp
 	mov dl,balloonSpeed[eax]
+
+	cmp (Balloon PTR [esi]).balloonType, typeLead
+	jne moveSpeedReady
+	mov dl, leadSpeed
+	
+	moveSpeedReady:
+
 	cmp (Balloon PTR [esi]).moveTick,dl
 	jb	moveNextBalloon
 
@@ -258,6 +276,7 @@ damageBalloon ENDP
 balloonTick PROC
 
 	push eax
+	push ebx
 
 	inc spawnTimer
 	cmp spawnTimer, spawnTicks
@@ -265,7 +284,18 @@ balloonTick PROC
 
 	mov spawnTimer, 0
 	mov al, spawnHP
-	call SpawnBalloon
+
+	mov ebx, spawnTypeIndex
+	mov ah, spawnTypes[ebx]
+	call spawnBalloon
+
+	inc spawnTypeIndex
+	cmp spawnTypeIndex, LENGTHOF spawnTypes
+
+	jb tickNextHp
+	mov spawnTypeIndex, 0
+
+tickNextHp:
 
 	inc spawnHP
 	cmp spawnHP, balloonGreen
@@ -275,6 +305,7 @@ balloonTick PROC
 tickMove:
 
 	call moveBalloon
+	pop ebx
 	pop eax
 	ret
 
@@ -307,8 +338,26 @@ drawLoop:
 	imul edi, MAP_W
 	movzx eax, dl
 	add edi, eax
+
+	cmp (Balloon PTR [esi]).balloonType, typeLead
+	jne drawCheckCamo
+	mov eax, leadLook
+	jmp drawStore
+
+drawCheckCamo:
+
+	cmp (Balloon PTR [esi]).balloonType, typeCamo
+	jne drawNormal
+	mov eax, camoLook ;camo is always gray
+	jmp drawStore
+
+drawNormal:
+
 	movzx eax, (Balloon PTR [esi]).hp
 	mov eax, balloonLooks[eax*4]
+
+drawStore:
+
 	mov overlay[edi*4], eax
 
 drawNextBalloon:
@@ -338,6 +387,8 @@ findTarget PROC
 	mov targetY, dh
 	mov targetRange, bl
 
+	mov targetSpecific, bh
+
 	mov esi, OFFSET BalloonsArr
 	mov ebx, 0
 	mov ecx, maxBalloonCount
@@ -345,7 +396,22 @@ findTarget PROC
 targetLoop:
 
 	cmp (Balloon PTR [esi]).active,0
+
 	je targetNext
+
+	cmp (Balloon PTR [esi]).balloonType, typeLead
+	jne targetCheckCamo
+	cmp targetSpecific, typeLead
+	jne targetNext
+
+targetCheckCamo:
+
+	cmp (Balloon PTR [esi]).balloonType, typeCamo
+	jne targetCheckRange
+	cmp targetSpecific, typeCamo
+	jne targetNext
+
+targetCheckRange:
 
 	mov eax, ebx
 	call findBalloon

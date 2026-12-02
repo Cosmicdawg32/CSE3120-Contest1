@@ -15,13 +15,31 @@ towerFireRate = 1 ; How fast the tower fires, can be changed
 towerDamage = 1 ; How much damage the tower does, can be changed
 
 towerVisual = ((magenta SHL 4) OR white) OR ('/' SHL 8) OR ('\' SHL 16)
+sniperVisual = ((lightCyan SHL 4) OR black) OR ('-' SHL 8) OR ('+' SHL 16)
+cannonVisual = ((brown SHL 4) OR white) OR ('=' SHL 8) OR ('O' SHL 16)
+
+normalShot = 0 ;Normal tower
+Sniper = 1 ; Sniper Tower
+CamoShot = 2
+Cannon = 2
+LeadShot = 1
 
 .data
 
 towerX BYTE maxTowers DUP(0)
 towerY BYTE maxTowers DUP(0)
 towerTicksPerFrame BYTE maxTowers DUP(0)
+towerType BYTE maxTowers DUP(0)
+currTower BYTE normalShot
 towerCount DWORD 0
+
+towerCosts DWORD towerCost, 150, 100
+towerRefund DWORD towerCost * 7/10, 150 * 7/10, 100 * 7/10
+towerCustomRange BYTE towerRange, 60, 3
+towerTicks BYTE towerFireRate, 40, 25
+towerDamageRange BYTE towerDamage, 3, 2
+balloonSight BYTE 0, CamoShot, LeadShot
+towerLooks DWORD towerVisual, sniperVisual, cannonVisual
 
 .code
 
@@ -31,6 +49,7 @@ placeTower PROC
 
 	push eax
 	push ebx
+	push ecx
 	push edx
 
 	mov eax, towerCount
@@ -38,8 +57,9 @@ placeTower PROC
 
 	jae placeDone
 
+	movzx edx, currTower
 	mov eax, tempMoney
-	cmp eax, towerCost
+	cmp eax, towerCosts[edx*4]
 
 	jb placeDone
 
@@ -51,21 +71,26 @@ placeTower PROC
 	jne placeDone
 
 	mov mapGrid[ebx], T_TOWER
-	mov baseLook[ebx*4], towerVisual
-	sub tempMoney, towerCost
+
+	mov eax, towerLooks[edx*4]
+	mov baseLook[ebx*4], eax
+	mov eax, towerCosts[edx*4]
+	sub tempMoney, eax
 	mov hudTemp, 1
 
-	mov edx, towerCount
+	mov ecx, towerCount
 	mov eax, cursorX
-	mov towerX[edx], al
+	mov towerX[ecx], al
 	mov eax, cursorY
-	mov towerY[edx], al
-	mov towerTicksPerFrame[edx], 0
+	mov towerY[ecx], al
+	mov towerTicksPerFrame[ecx], 0
+	mov towerType[ecx], dl
 	inc towerCount
 
 placeDone:
 
 	pop edx
+	pop ecx
 	pop ebx
 	pop eax
 	ret
@@ -79,6 +104,7 @@ towerTick PROC
 	push ecx
 	push edx
 	push esi
+	push edi
 
 	mov ecx, towerCount
 	cmp ecx, 0
@@ -98,15 +124,20 @@ towerReadyShoot:
 
 	mov dl, towerX[esi]
 	mov dh, towerY[esi]
-	mov bl, towerRange
+	
+	movzx edi, towerType[esi]
+	mov bl, towerCustomRange[edi]
+	mov bh, balloonSight[edi]
+
 	call findTarget
 	cmp eax, -1
 
 	je towerNext
 
-	mov bl, towerDamage
+	mov bl, towerDamageRange[edi]
 	call damageBalloon
-	mov towerTicksPerFrame[esi], towerFireRate
+	mov al, towerTicks[edi]
+	mov towerTicksPerFrame[esi], al
 
 towerNext:
 
@@ -115,6 +146,7 @@ towerNext:
 
 towerTickDone:
 
+	pop edi
 	pop esi
 	pop edx
 	pop ecx
@@ -141,6 +173,11 @@ sellNext:
 	inc edx
 	jmp sellFind
 sellFound:
+
+	movzx eax, towerType[edx]
+	mov eax, towerRefund[eax*4]
+	add tempMoney, eax
+
 	dec ecx						; ecx = index of last tower
 	mov towerCount, ecx
 	mov al, towerX[ecx]			; moves the last tower into this slot
@@ -150,6 +187,9 @@ sellFound:
 	mov al, towerTicksPerFrame[ecx]
 	mov towerTicksPerFrame[edx], al
 
+	mov al, towerType[ecx]
+	mov towerType[edx], al
+
 	; tuens the tile back to grass
 	mov ebx, cursorY
 	imul ebx, MAP_W
@@ -157,8 +197,8 @@ sellFound:
 	mov mapGrid[ebx], T_GRASS
 	mov baseLook[ebx*4], LOOK_GRASS
 
-	add tempMoney, towerCost * 7/10
 	mov hudTemp, 1
+
 sellDone:
 	ret
 sellTower ENDP
