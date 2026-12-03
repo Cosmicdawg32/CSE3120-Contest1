@@ -79,4 +79,4 @@ ResetTowers PROTO
 EXTERNDEF overlay: DWORD
 
 EXTERNDEF towerCosts: DWORD
-BallonsLeft PROTO
+BalloonsLeft PROTO
