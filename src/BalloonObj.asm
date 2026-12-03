@@ -33,7 +33,12 @@ Balloon STRUCT
 
 Balloon ENDS
 
+IF DEBUG_HUD
 .data
+dbgLives BYTE "DEBUG Lives: ", 0
+dbgMoney BYTE "DEBUG Money: ", 0
+dbgActive BYTE "DEBUG Active Balloons: ", 0
+dbgPad BYTE "          ", 0
 
 targetX BYTE 0
 targetY BYTE 0
@@ -65,6 +70,23 @@ spawnTypes BYTE 0, 0, typeCamo, 0, typeLead ; 0 is for normal balloons
 spawnTypeIndex DWORD 0
 
 .code
+
+DbgField PROC
+; edx = label, eax = value
+	call WriteString
+	call WriteDec
+	ret
+DgbField ENDP
+
+DrawDebug PROC USES eax edx
+	mov dh, HUD_ROWS+2
+	mov dl, 0
+	call Gotoxy
+	mov eax, (black SHL 4) OR lightCyan
+	call SetTextColor
+
+	;...
+DrawDebug ENDP
 
 ;Retrieve the index of the balloon and turn it into an address for the struct
 
