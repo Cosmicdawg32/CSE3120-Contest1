@@ -30,6 +30,18 @@ MAX_PATH = 256
 START_LIVES = 50
 LOOK_GRASS = ((lightGreen SHL 4) OR green) OR (' ' SHL 8) OR (' ' SHL 16)
 
+DEBUG_HUD = 1
+
+START_MONEY = 200
+POP_BONUS = 1       ; $ for fully popping a balloon
+WAVE_BONUS = 50     ; $ for beating a wave
+
+STATE_PLAYING = 0
+STATE_LOST = 1
+STATE_WON = 2
+
+NUM_WAVES = 6
+
 EXTERNDEF lives: SDWORD
 EXTERNDEF hudTemp: DWORD
 EXTERNDEF mapGrid: BYTE, baseLook:DWORD
@@ -42,6 +54,8 @@ InvalidateScreen PROTO
 HandleInput PROTO
 CheckConsoleSize PROTO
 PollQuitKey PROTO
+DrawEndScreen PROTO
+PollEndKEY PROTO
 
 EXTERNDEF tempMoney: DWORD
 
@@ -50,8 +64,12 @@ balloonTick PROTO
 drawBalloons PROTO
 findTarget PROTO
 damageBalloon PROTO
+CountBalloons PROTO
+DrawDebug PROTO
+WaveInit PROTO
 
 placeTower PROTO        ; TowerObj.asm
 towerTick PROTO
 sellTower PROTO
+ResetTowers PROTO
 EXTERNDEF overlay: DWORD
