@@ -6,8 +6,9 @@ INCLUDE masmTD.inc
 
 .data
 frameStart DWORD 0
-tickCount DWORD 0   ; temporary for testing
+;tickCount DWORD 0  temporary for testing
 lives SDWORD START_LIVES
+gameState DWORD STATE_PLAYING
 
 .code
 main PROC
