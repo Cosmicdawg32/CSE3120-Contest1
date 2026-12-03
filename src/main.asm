@@ -42,9 +42,14 @@ sizeOK:
     call RenderFrame
 
     cmp lives, 0
-    jg waitTick
+    jg checkWon
     mov gameState, STATE_LOST
-    mov hudTemp, 1                  ; draws the game over screen
+    jmp enterEND
+checkWon:
+    cmp gameState, STATE_WON
+    jne waitTick
+enterEND:
+    mov hudTemp, 1
     jmp waitTick
 
 endScreen:
