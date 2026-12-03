@@ -57,11 +57,21 @@ balloonLooks DWORD 0
 leadLook DWORD ((black SHL 4) OR white) OR ('(' SHL 8) OR (')' SHL 16) ;black
 camoLook DWORD ((gray SHL 4) OR white) OR ('(' SHL 8) OR (')' SHL 16) ;gray 
 
-spawnTicks = 25
-spawnTimer DWORD 0
-spawnHP BYTE 1
-spawnTypes BYTE 0, 0, typeCamo, 0, typeLead ; 0 is for normal balloons
-spawnTypeIndex DWORD 0
+WaveGroup STRUCT
+	wgCount BYTE ?	; balloonsin the wave
+	wgHP BYTE ?		; balloonRed, balloonGreen, etc
+	wgType BYTE ?	; 0, typeLead, typeCamo
+	wgGap BYTE ?	; ticks between spawns (25 = 1 second)
+WaveGroup ENDS
+
+END_OF_WAVE = 0		; wgCount value that ends the wave
+END_OF_GAME = 0FFh	; wgCount value after the last wave
+
+WAVE_BREAK = 0
+WAVE_SPAWNING = 1
+WAVE_CLEARNING = 2
+
+BREAK_TICKS = 125	; 5 second between waves
 
 IF DEBUG_HUD
 .data
