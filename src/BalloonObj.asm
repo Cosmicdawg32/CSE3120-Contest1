@@ -367,42 +367,73 @@ damageBalloon ENDP
 
 ;Will run every game tick, spawns a new balloon every set amount set in spawnTicks, and moves all balloons on the map foward
 
-balloonTick PROC
+balloonTick PROC USES eax esi
+	mov esi, groupPtr
+	cmp waveState, WAVE_BREAK
+	je tickBreak
+	cmp waveState, WAVE_SPAWNING
+	je tickSpawn
+	jmp tickClearing
 
-	push eax
-	push ebx
+tickBreak:
+; waiting between waves
+	dec waveTimer
+	jnz tickMove
+	inc waveNum
+	mov hudTemp, 1
+	mov waveState, WAVE_SPAWNING
+	movzx eax, BYTE PTR [esi].wgCount
+	mov groupLeft, eax
+	mov waveTimer, 0				; first balloon spawns immediately
+	jmp tickMove
 
-	inc spawnTimer
-	cmp spawnTimer, spawnTicks
-	jb tickMove
+tickSpawn:
+; spawns current wave group
+	cmp waveTimer, 0
+	je spawnNow
+	dec waveTimer
+	jmp tickMove					; if the pool is full, it retries the next tick
+spawnNow:
+	mov al, (WaveGroup PTR [esi]).wgHP
+	mov ah, (WaveGroup PTR [esi]).wgType
+	call SpawnBalloon
+	cmp eax, -1
+	je tickMove
+	movzx eax, (WaveGroup PTR [esi]).wgGap
+	mov waveTimer, eax
+	dec groupLeft
+	jnz tickMove
+	add esi, SIZEOF WaveGroup		; once the group is done, steps to the next group
+	mov groupPtr, esi
+	movzx eax, (WaveGroup PTR [esi]).wgCount
+	cmp eax, END_OF_WAVE
+	je allSpawned
+	mov groupLeft, eax
+	jmp tickMove
+allSpawned:
+	mov waveState, WAVE_CLEARNING
+	jmp tickMove
 
-	mov spawnTimer, 0
-	mov al, spawnHP
-
-	mov ebx, spawnTypeIndex
-	mov ah, spawnTypes[ebx]
-	call spawnBalloon
-
-	inc spawnTypeIndex
-	cmp spawnTypeIndex, LENGTHOF spawnTypes
-
-	jb tickNextHp
-	mov spawnTypeIndex, 0
-
-tickNextHp:
-
-	inc spawnHP
-	cmp spawnHP, balloonGreen
-	jbe tickMove
-	mov spawnHP, balloonRed
+tickClearing:
+; waiting for all balloons to be popped before starting the next wave
+	call CountBalloons
+	test eax, eax
+	jnz tickMove
+	add tempMoney, WAVE_BONUS
+	mov hudTemp, 1
+	add esi, SIZEOF WaveGroup		; steps past the END_OF_WAVE marker
+	mov groupPtr, esi
+	cmp (WaveGroup PTR [esi]).wgCount, END_OF_GAME
+	je allWavesDone
+	mov waveState, WAVE_BREAK
+	mov waveTimer, BREAK_TICKS
+	jmp tickMove
+allWavesDone:
+	mov gameState, STATE_WON		; end of game
 
 tickMove:
-
 	call moveBalloon
-	pop ebx
-	pop eax
 	ret
-
 balloonTick ENDP
 
 ;Draws every active balloon the map, for note it will be called after RenderFrame, resuses and utilies moveBalloon code
