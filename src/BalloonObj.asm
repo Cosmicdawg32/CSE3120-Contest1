@@ -287,10 +287,11 @@ damageBalloon PROC
 
 	mov dl, (Balloon PTR [esi]).hp
 
-	.IF dl <= bl
+	.IF dl <= bl				; hit pops the balloon
 
-		movzx ebx, dl
-		add tempMoney, ebx
+		movzx ebx, dl			
+		add tempMoney, ebx		; $1 per layer popped
+		add tempMoney, POP_BONUS		; bonus for fully popping the balloon
 		call popBalloon
 
 	.ELSE
@@ -301,6 +302,7 @@ damageBalloon PROC
 
 	.ENDIF
 
+	mov hudTemp, 1		; redraws the hud to update the money count
 	pop esi
 	pop ebx
 	pop edx
