@@ -79,6 +79,27 @@ dbgLives BYTE "DEBUG Lives: ", 0
 dbgMoney BYTE "DEBUG Money: ", 0
 dbgActive BYTE "DEBUG Active Balloons: ", 0
 dbgPad BYTE "          ", 0
+
+waveState BYTE WAVE_BREAK
+waveNum DWORD 0					; 0 if before wave 1
+waveTimer DWORD Break_TICKS		; break timer/ spawn gap
+groupPtr DWORD 0				; address of the current WaveGroup
+groupLeft DWORD 0				; balloons left in the current WaveGroup
+
+waveData LABEL BYTE
+; wave 1
+	WaveGroup <6, balloonRed, 0, 25>
+	WaveGroup <END_OF_WAVE, 0, 0, 0>
+; wave 2
+
+; wave 3
+
+; wave 4
+
+; wave 5
+
+; wave 6
+
 .code
 
 DbgField PROC
