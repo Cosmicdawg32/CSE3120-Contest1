@@ -290,7 +290,8 @@ down: cmp cursorY, MAP_H-1
     jmp L1
 place: call placeTower
     jmp L1
-sell:
+sell: call sellTower
+    jmp L1
 IF DEBUG_HUD
 cheatkill: mov lives, 0         ; instant game over
     mov hudTemp, 1
@@ -299,8 +300,6 @@ cheatmoney: mov tempMoney, 500
     mov hudTemp, 1
     jmp L1
 ENDIF
-    call sellTower
-    jmp L1
 noKey: xor eax, eax
     ret
 quit: mov eax, 1
