@@ -54,9 +54,12 @@ endScreen:
     mov hudTemp, 0
 
 endKeys:
-    call PollQuitKey
+    call PollEndKey
     cmp eax, 1
     je quit
+    cmp eax, 2
+    jne waitTick
+    call ResetGame
 
 waitTick:
     call GetMseconds
@@ -76,4 +79,16 @@ quit:
     exit                     
 
 main ENDP
+
+ResetGame PROC
+    mov lives, START_LIVES
+    mov tempMoney, START_MONEY
+    call InitMap                    ; resets map
+    call BalloonInit                ; empties balloon array
+    call ResetTowers                ; tower count = 0
+    ; Add wave reset code here
+    mov gameState, STATE_PLAYING
+    call InvalidateScreen
+    ret
+ResetGame ENDP
 END main
