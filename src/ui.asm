@@ -142,7 +142,13 @@ L1:                             ; reused code from older RenderFrame
     je @f
     call DrawHUD
     mov hudTemp, 0
-@@: ret
+@@: 
+IF DEBUG_HUD
+    call DrawDebug
+    mov curColor, -1    ; resets the color so that DrawDebug can set it again
+    mov expCol, -1      ; gets rid of DrawLooks cache
+ENDIF
+    ret
 RenderFrame ENDP
 
 CursorLook PROC USES ecx
@@ -255,6 +261,12 @@ L1: call ReadKey
     je down
     cmp al, 'x'
     je sell
+IF DEBUG_HUD
+    cmp al, 'k'
+    je cheatkill
+    cmp al, 'm'
+    je cheatmoney
+ENDIF
     jmp L1
 left: cmp cursorX, 0
     je L1
@@ -274,7 +286,16 @@ down: cmp cursorY, MAP_H-1
     jmp L1
 place: call placeTower
     jmp L1
-sell: call sellTower
+sell:
+IF DEBUG_HUD
+cheatkill: mov lives, 0         ; instant game over
+    mov hudTemp, 1
+    jmp L1
+cheatmoney: mov tempMoney, 500
+    mov hudTemp, 1
+    jmp L1
+ENDIF
+    call sellTower
     jmp L1
 noKey: xor eax, eax
     ret
