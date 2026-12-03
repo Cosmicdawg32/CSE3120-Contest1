@@ -30,13 +30,33 @@ gameLoop:
     jmp waitTick
 
 sizeOK:
-    call HandleInput        ; eax 1 if esc was pressed
+    cmp gameState, STATE_PLAYING
+    jne endScreen
+
+    call HandleInput                ; eax = 1 if esc was pressed
     cmp eax, 1
     je quit
-    ; future updates here
     call balloonTick
     call towerTick
     call RenderFrame
+
+    cmp lives, 0
+    jg waitTick
+    mov gameState, STATE_LOST
+    mov hudTemp, 1                  ; draws the game over screen
+    jmp waitTick
+
+endScreen:
+    cmp hudTemp, 0
+    je endKeys
+    mov eax, gameState
+    call DrawEndScreen
+    mov hudTemp, 0
+
+endKeys:
+    call PollQuitKey
+    cmp eax, 1
+    je quit
 
 waitTick:
     call GetMseconds
