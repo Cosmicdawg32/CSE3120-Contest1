@@ -30,7 +30,7 @@ MAX_PATH = 256
 START_LIVES = 50
 LOOK_GRASS = ((lightGreen SHL 4) OR green) OR (' ' SHL 8) OR (' ' SHL 16)
 
-DEBUG_HUD = 1
+DEBUG_HUD = 0
 
 START_MONEY = 200
 POP_BONUS = 1       ; $ for fully popping a balloon
@@ -77,3 +77,6 @@ towerTick PROTO
 sellTower PROTO
 ResetTowers PROTO
 EXTERNDEF overlay: DWORD
+
+EXTERNDEF towerCosts: DWORD
+BallonsLeft PROTO
