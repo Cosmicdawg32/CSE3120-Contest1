@@ -215,8 +215,8 @@ PutText PROC
     ret
 PutText ENDP
 
-DrawHUD PROC USES eax edx
-    mov dh, HUD_ROWS        ; row 1 = health and money
+DrawHUD PROC USES eax ecx edx
+    mov dh, HUD_ROWS        ; row 1 = health, money, wave, balloons left
     call HudLine
     mov eax, lightRed
     mov edx, OFFSET sLives
@@ -229,7 +229,46 @@ DrawHUD PROC USES eax edx
     mov eax, tempMoney
     call WriteDec
 
-    mov dh, HUD_ROWS+1      ; ROW 2 = Controls
+    mov eax, lightCyan
+    mov edx, OFFSET sWave
+    call PutText
+    mov eax, waveNum
+    call WriteDec
+    mov al, '/'
+    call WriteChar
+    mov eax, NUM_WAVES
+    call WriteDec
+
+    mov eax, white
+    mov edx, OFFSET sLeft
+    call PutText
+    call BalloonsLeft
+    call WriteDec
+
+    mov dh, HUD_ROWS+1      ; ROW 2 = Towers
+    call HudLine
+    xor ecx, ecx
+hudTower:
+    mov eax, lightGray
+    cmp cl, currTower
+    jne @f
+    mov eax, (yellow SHL 4) OR black    ; highlights selected tower
+@@: mov edx, towerNames[ecx*4]
+    call PutText
+    mov al, '$'
+    call WriteChar
+    mov eax, towerCosts[ecx*4]
+    call WriteDec
+    mov al, ' '
+    call WriteChar
+    mov eax, lightGray
+    mov edx, OFFSET sTowerGap
+    call PutText
+    inc ecx
+    cmp ecx, 3
+    jb hudTower
+
+    mov dh, HUD_ROWS+2      ; ROW 3 = Controls
     call HudLine
     mov eax, gray
     mov edx, OFFSET sControls
@@ -285,6 +324,7 @@ ENDIF
     ja L1
     sub al, '1'         ; 1 -> 0 (dart), 2 -> 1 (sniper), 3 -> 2 (cannon)
     mov currTower, al
+    mov hudTemp, 1
     jmp L1
 left: cmp cursorX, 0
     je L1
