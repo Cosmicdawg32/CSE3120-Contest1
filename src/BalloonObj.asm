@@ -620,4 +620,22 @@ L2:
 	ret
 countBalloons ENDP
 
+balloonsLeft PROC USES edx esi
+; returns eax = number of balloons still to spawn + balloons on the map
+	call countBalloons
+	cmp waveState, WAVE_SPAWNING
+	jne Done
+	add eax, groupLeft
+	mov esi, groupPtr
+Next:
+	add esi, SIZEOF WaveGroup
+	cmp (WaveGroup PTR [esi]).wgCount, END_OF_WAVE
+	je DONE
+	movzx edx, (WaveGroup PTR [esi]).wgCount
+	add eax, edx
+	jmp Next
+Done:
+	ret
+balloonsLeft ENDP
+
 END
