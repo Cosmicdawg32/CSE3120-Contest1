@@ -463,4 +463,19 @@ targetDone:
 
 findTarget ENDP
 
+countBalloons PROC USES ecx esi
+; returns eax = number of active balloons on the map
+	xor eax, eax
+	mov esi, OFFSET BalloonsArr
+	mov ecx, maxBalloonCount
+L1:
+	cmp (Balloon PTR [esi]).active, 0
+	je L2
+	inc eax
+L2:
+	add esi, SIZEOF Balloon
+	loop L1
+	ret
+countBalloons ENDP
+
 END
