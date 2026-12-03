@@ -393,8 +393,36 @@ DrawEndScreen PROC USES eax edx
     mov edx, OFFSET sGameOver
     jmp endTitle
 endWon:
-    ;...
+    mov eax, lightGreen
+    mov edx, OFFSET sYouWin
 endTitle:
-    ;...
+    call PutText
+    mov dh, 16
+    mov dl, 49
+    call Gotoxy
+    mov eax, gray
+    mov edx, OFFSET sEndKeys
+    call PutText
+
+    mov curColor, -1
+    mov expCol, -1
+    ret
 DrawENDScreen ENDP
+
+PollEndKey PROC USES ebx edx
+; returns eax = 0 if no key pressed, 1 = Esc, 2 = R
+L1: call ReadKey
+    jz none
+    cmp dx, VK_ESCAPE
+    je quit
+    or al, 20h
+    cmp al, 'r'
+    jne L1
+    mov eax, 2
+    ret
+quit: mov eax, 1
+    ret
+none: xor eax, eax
+    ret
+PollEndKey ENDP
 END
