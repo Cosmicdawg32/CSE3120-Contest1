@@ -203,4 +203,9 @@ sellDone:
 	ret
 sellTower ENDP
 
+ResetTowers PROC
+	mov towerCount, 0
+	mov currTower, normalShot
+	ret
+ResetTowers ENDP
 END
