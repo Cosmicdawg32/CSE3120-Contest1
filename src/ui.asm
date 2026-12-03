@@ -48,6 +48,10 @@ sSmall4 BYTE "Press Esc to quit.", 0
 
 overlay DWORD MAP_TILES DUP(0)
 
+sGameOver BYTE "G A M E   O V E R", 0
+sYouWin BYTE "Y O U   W I N !", 0
+sEndKeys BYTE "Restart: R   Quit: Esc", 0
+
 .code
 InitConsole PROC
     INVOKE GetStdHandle, STD_OUTPUT_HANDLE
@@ -371,4 +375,26 @@ none:
     xor eax, eax
     ret
 PollQuitKey ENDP
+
+DrawEndScreen PROC USES eax edx
+; eax = gameState
+    push eax
+    mov eax, HUD_ATTR
+    call SetTextColor
+    call Clrscr
+    pop eax
+
+    mov dh, 12
+    mov dl, 52
+    call Gotoxy
+    cmp eax, STATE_WON  ; STATE_WON = 2
+    je endWon
+    mov eax, lightRed
+    mov edx, OFFSET sGameOver
+    jmp endTitle
+endWon:
+    ;...
+endTitle:
+    ;...
+DrawENDScreen ENDP
 END
