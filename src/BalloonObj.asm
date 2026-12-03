@@ -79,6 +79,10 @@ dbgLives BYTE "DEBUG Lives: ", 0
 dbgMoney BYTE "DEBUG Money: ", 0
 dbgActive BYTE "DEBUG Active Balloons: ", 0
 dbgPad BYTE "          ", 0
+dbgWave BYTE "DEBUG Wave: ", 0
+dbgState BYTE "DEBUG State: ", 0
+dbgTimer BYTE "DEBUG Timer: ", 0
+dbgLeft BYTE "DEBUG Left: ", 0
 
 waveState BYTE WAVE_BREAK
 waveNum DWORD 0					; 0 if before wave 1
@@ -150,6 +154,19 @@ DrawDebug PROC USES eax edx
 	call CountBalloons
 	call DbgField
 	
+	mov edx, OFFSET dbgWave
+	mov eax, waveNum
+	call DbgField
+	mov edx, OFFSET dbgState
+	mov eax, waveState
+	call DbgField
+	mov edx, OFFSET dbgTimer
+	mov eax, waveTimer
+	call DbgField
+	mov edx, OFFSET dbgLeft
+	mov eax, groupLeft
+	call DbgField
+
 	mov edx, OFFSET dbgPad
 	call WriteString
 	ret
