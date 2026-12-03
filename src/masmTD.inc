@@ -47,6 +47,10 @@ EXTERNDEF hudTemp: DWORD
 EXTERNDEF mapGrid: BYTE, baseLook:DWORD
 EXTERNDEF pathTiles: BYTE, pathLen: DWORD ; balloon path, in map.asm
 EXTERNDEF cursorX:DWORD, cursorY:DWORD
+
+EXTERNDEF gameState: DWORD
+EXTERNDEF currTower: BYTE
+EXTERNDEF waveNum: DWORD
 InitMap PROTO
 RenderFrame PROTO
 
