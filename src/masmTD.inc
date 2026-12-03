@@ -64,7 +64,7 @@ balloonTick PROTO
 drawBalloons PROTO
 findTarget PROTO
 damageBalloon PROTO
-CountBalloons PROTO
+countBalloons PROTO
 DrawDebug PROTO
 WaveInit PROTO
 
