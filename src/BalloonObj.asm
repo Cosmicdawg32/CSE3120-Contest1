@@ -73,18 +73,7 @@ WAVE_CLEARNING = 2
 
 BREAK_TICKS = 125	; 5 second between waves
 
-IF DEBUG_HUD
-.data
-dbgLives BYTE "DEBUG Lives: ", 0
-dbgMoney BYTE "DEBUG Money: ", 0
-dbgActive BYTE "DEBUG Active Balloons: ", 0
-dbgPad BYTE "          ", 0
-dbgWave BYTE "DEBUG Wave: ", 0
-dbgState BYTE "DEBUG State: ", 0
-dbgTimer BYTE "DEBUG Timer: ", 0
-dbgLeft BYTE "DEBUG Left: ", 0
-
-waveState BYTE WAVE_BREAK
+waveState DWORD WAVE_BREAK
 waveNum DWORD 0					; 0 if before wave 1
 waveTimer DWORD Break_TICKS		; break timer/ spawn gap
 groupPtr DWORD 0				; address of the current WaveGroup
@@ -119,16 +108,18 @@ waveData LABEL BYTE
 	WaveGroup <END_OF_WAVE, 0, 0, 0>
 
 	WaveGroup <END_OF_GAME, 0, 0, 0>
-.code
 
-WaveInit PROC
-	mov waveState, WAVE_BREAK
-	mov waveTimer, BREAK_TICKS
-	mov waveNum, 0
-	mov groupPtr, OFFSET waveData
-	mov groupLeft, 0
-	ret
-WaveInit ENDP
+IF DEBUG_HUD
+.data
+dbgLives BYTE "DEBUG Lives: ", 0
+dbgMoney BYTE "DEBUG Money: ", 0
+dbgActive BYTE "DEBUG Active Balloons: ", 0
+dbgPad BYTE "          ", 0
+dbgWave BYTE "DEBUG Wave: ", 0
+dbgState BYTE "DEBUG State: ", 0
+dbgTimer BYTE "DEBUG Timer: ", 0
+dbgLeft BYTE "DEBUG Left: ", 0
+.code
 
 DbgField PROC
 ; edx = label, eax = value
@@ -174,6 +165,15 @@ DrawDebug ENDP
 ENDIF
 
 .code
+
+WaveInit PROC
+	mov waveState, WAVE_BREAK
+	mov waveTimer, BREAK_TICKS
+	mov waveNum, 0
+	mov groupPtr, OFFSET waveData
+	mov groupLeft, 0
+	ret
+WaveInit ENDP
 
 ;Retrieve the index of the balloon and turn it into an address for the struct
 
@@ -399,7 +399,7 @@ tickBreak:
 	inc waveNum
 	mov hudTemp, 1
 	mov waveState, WAVE_SPAWNING
-	movzx eax, BYTE PTR [esi].wgCount
+	movzx eax, (WaveGroup PTR [esi]).wgCount
 	mov groupLeft, eax
 	mov waveTimer, 0				; first balloon spawns immediately
 	jmp tickMove
