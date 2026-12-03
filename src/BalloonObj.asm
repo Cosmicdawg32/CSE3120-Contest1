@@ -46,7 +46,7 @@ balloonHealth BYTE 1, 2, 3, 4 ; Health setup, subject to change through testing 
 BalloonsArr Balloon maxBalloonCount DUP (<>)
 tempPath Byte 200 * 2 DUP(0) ;Temporary until map is done
 tempPathLen DWORD 200 ;Temporary until map is done
-tempMoney DWORD 200; Temporary until maps and towers are closer to completion
+tempMoney DWORD START_MONEY; Temporary until maps and towers are closer to completion
 
 balloonLooks DWORD 0
 
