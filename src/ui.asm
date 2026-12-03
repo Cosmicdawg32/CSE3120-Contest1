@@ -271,6 +271,12 @@ IF DEBUG_HUD
     cmp al, 'm'
     je cheatmoney
 ENDIF
+    cmp al, '1'
+    jb L1
+    cmp al, '3'
+    ja L1
+    sub al, '1'         ; 1 -> 0 (dart), 2 -> 1 (sniper), 3 -> 2 (cannon)
+    mov currTower, al
     jmp L1
 left: cmp cursorX, 0
     je L1
