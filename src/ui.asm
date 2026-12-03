@@ -24,7 +24,15 @@ hudTemp DWORD 1
 blankLine BYTE SCREEN_W-1 DUP(' '), 0
 sLives BYTE "HEALTH ", 0
 sMoney BYTE "       MONEY $", 0
-sControls BYTE "Arrows/WASD: move   ENTER/Space: build tower ($50)  x/Del: sell tower   Esc: quit", 0
+sControls BYTE "Arrows/WASD: move   ENTER/Space: build tower   x/Del: sell tower (70%)   1-3: pick tower   Esc: quit", 0
+sWAVE BYTE "       WAVE ", 0
+sLeft BYTE "       BALLOONS LEFT ", 0
+sTower0 BYTE " 1: Dart ", 0
+sTower1 BYTE " 2: Sniper (camo) ", 0
+sTower2 BYTE " 3: Cannon (lead) ", 0
+towerNames DWORD OFFSET sTower0, OFFSET sTower1, OFFSET sTower2
+sTowerGap BYTE "    ", 0
+
 
 outBuf BYTE 0,0,0   ; 2 chars + null terminator
 
