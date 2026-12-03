@@ -16,6 +16,7 @@ main PROC
     call InitConsole
     call InitMap            ; fills map with grass and flowers
     call BalloonInit
+    call WaveInit           ; initializes wave data
     call InvalidateScreen   ; clears screen and forces a first draw
 gameLoop:
     call GetMseconds        ; eax = milliseconds since midnight
@@ -86,7 +87,7 @@ ResetGame PROC
     call InitMap                    ; resets map
     call BalloonInit                ; empties balloon array
     call ResetTowers                ; tower count = 0
-    ; Add wave reset code here
+    call WaveInit                   ; resets wave data
     mov gameState, STATE_PLAYING
     call InvalidateScreen
     ret

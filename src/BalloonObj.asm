@@ -91,16 +91,40 @@ waveData LABEL BYTE
 	WaveGroup <6, balloonRed, 0, 25>
 	WaveGroup <END_OF_WAVE, 0, 0, 0>
 ; wave 2
-
+	WaveGroup <10, balloonRed, 0, 15>
+	WaveGroup <4, balloonYellow, 0, 25>
+	WaveGroup <END_OF_WAVE, 0, 0, 0>
 ; wave 3
-
-; wave 4
-
-; wave 5
-
+	WaveGroup <12, balloonYellow, 0, 15>
+	WaveGroup <5, balloonBlue, 0, 25>
+	WaveGroup <END_OF_WAVE, 0, 0, 0>
+; wave 4 - camo balloon
+	WaveGroup <12, balloonRed, 0, 8>
+	WaveGroup <3, balloonYellow, typeCamo, 30>
+	WaveGroup <6, balloonBlue, 0, 20>
+	WaveGroup <END_OF_WAVE, 0, 0, 0>
+; wave 5 - lead balloon
+	WaveGroup <8, balloonBlue, 0, 15>
+	WaveGroup <3, balloonBlue, typeLead, 40>
+	WaveGroup <6, balloonGreen, 0, 25>
+	WaveGroup <END_OF_WAVE, 0, 0, 0>
 ; wave 6
+	WaveGroup <10, balloonGreen, 0, 12>
+	WaveGroup <4, balloonBlue, typeCamo, 25>
+	WaveGroup <4, balloonGreen, typeLead, 30>
+	WaveGroup <END_OF_WAVE, 0, 0, 0>
 
+	WaveGroup <END_OF_GAME, 0, 0, 0>
 .code
+
+WaveInit PROC
+	mov waveState, WAVE_BREAK
+	mov waveTimer, BREAK_TICKS
+	mov waveNum, 0
+	mov groupPtr, OFFSET waveData
+	mov groupLeft, 0
+	ret
+WaveInit ENDP
 
 DbgField PROC
 ; edx = label, eax = value
